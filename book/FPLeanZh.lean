@@ -23,7 +23,7 @@ open Lean (quote) in
 def versionString : RoleExpander
   | #[], #[] => do
     let version ← IO.FS.readFile "../examples/lean-toolchain"
-    let version := version.stripPrefix "leanprover/lean4:" |>.trim
+    let version := version.trimAscii.dropPrefix "leanprover/lean4:" |>.copy
     pure #[← ``(Verso.Doc.Inline.code $(quote version))]
   | _, _ => throwError "Unexpected arguments"
 
@@ -37,10 +37,8 @@ tag := "functional-programming-in-lean"
 
 _译者：[Oling Cat](https://github.com/OlingCat)，[Qiu233](https://github.com/Qiu233)，[JiechengZhao](https://github.com/JiechengZhao)，[Subfish Zhou](https://github.com/subfish-zhou)_
 
--- _Copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2025_
-_版权所有 Microsoft Corporation 2023 和 Lean FRO, LLC 2023–2025_
+_版权所有 Microsoft Corporation 2023 和 Lean FRO, LLC 2023–2026_
 
--- This is a free book on using Lean as a programming language. All code samples are tested with Lean release {versionString}[].
 这是一本关于将 Lean 作为编程语言使用的免费书籍。所有代码示例都使用 Lean 版本 {versionString}[] 进行测试。
 
 {include 1 FPLeanZh.Intro}
