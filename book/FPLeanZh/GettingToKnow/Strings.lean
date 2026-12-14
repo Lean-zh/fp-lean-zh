@@ -16,6 +16,7 @@ set_option verso.exampleModule "Examples.Strings"
 
 #doc (Manual) "字符、字符串与切片" =>
 %%%
+file := "Strings"
 tag := "chars-strings-slices"
 %%%
 
