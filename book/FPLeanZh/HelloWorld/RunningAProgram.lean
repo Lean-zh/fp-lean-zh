@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 
@@ -212,7 +213,7 @@ def main : IO Unit := do
 
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
 
   stdout.putStrLn s!"Hello, {name}!"
 ```
@@ -231,16 +232,23 @@ def main : IO Unit := do
 
 该程序可以像之前的程序一样运行：
 
-{command helloName "hello-name" "expect -f ./run" (show := "lean --run HelloName.lean")}
+{commandLine}`lean --run HelloName.lean`
 
 -- If the user responds with {lit}`David`, a session of interaction with the program reads:
 
 如果用户回复 {lit}`David`，则与程序交互的会话会读取回应：
 
-```commandOut helloName "expect -f ./run"
-How would you like to be addressed?
-David
-Hello, David!
+```interaction helloName "hello-name" -showCommand
+{ command := "lean", args := #["--run", "HelloName.lean"],
+  script := #[
+    .expect "How would you like to be addressed?",
+    .send "David",
+    .expect "Hello, David!",
+    .exitCode 0] }
+---
+< How would you like to be addressed?
+> David
+< Hello, David!
 ```
 
 -- The type signature line is just like the one for {lit}`Hello.lean`:
@@ -291,14 +299,14 @@ def main : IO Unit := do
 ```module (anchor:=question)
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
 ```
 
 -- The first line writes the question to {moduleTerm (anchor := setup)}`stdout`, the second line requests input from {moduleTerm (anchor := setup)}`stdin`, and the third line removes the trailing newline (plus any other trailing whitespace) from the input line.
--- The definition of {moduleTerm (anchor := question)}`name` uses {lit}`:=`, rather than {lit}`←`, because {moduleTerm}`String.dropRightWhile` is an ordinary function on strings, rather than an {moduleTerm (anchor := sig)}`IO` action.
+-- The definition of {moduleTerm (anchor := question)}`name` uses {lit}`:=`, rather than {lit}`←`, because {moduleTerm}`String.dropEndWhile` is an ordinary function on strings, rather than an {moduleTerm (anchor := sig)}`IO` action.
 
 第一行将问题写入 {moduleTerm (anchor := setup)}`stdout`，第二行从 {moduleTerm (anchor := setup)}`stdin` 请求输入，第三行从输入行中删除尾随换行符（以及任何其他尾随空格）。
-{moduleTerm (anchor := question)}`name` 的定义使用 {lit}`:=`，而不是 {lit}`←`，因为 {moduleTerm}`String.dropRightWhile` 是一个普通的字符串函数，而不是 {moduleTerm (anchor := sig)}`IO` 活动。
+定义 {moduleTerm (anchor := question)}`name` 时用 {lit}`:=` 而不用 {lit}`←`，因为 {moduleTerm}`String.dropEndWhile` 是普通的字符串函数，不执行 {moduleTerm (anchor := sig)}`IO` 动作。
 
 -- Finally, the last line in the program is:
 

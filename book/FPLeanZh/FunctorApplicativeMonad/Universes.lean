@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -107,10 +108,10 @@ Type : Type 1
 {anchorTerm Type3Type}`Type 3` 是一个 {anchorTerm Type3Type}`Type 4`，等等。
 
 -- Function types occupy the smallest universe that can contain both the argument type and the return type.
--- This means that {anchorTerm NatNatType}`Nat → Nat` is a {anchorTerm NatNatType}`Type`, {anchorTerm Fun00Type}`Type → Type` is a {anchorTerm Fun00Type}`Type 1`, and {anchorTerm Fun12Type}`Type 3` is a {anchorTerm Fun12Type}`Type 1 → Type 2`.
+-- This means that {anchorTerm NatNatType}`Nat → Nat` is a {anchorTerm NatNatType}`Type`, {anchorTerm Fun00Type}`Type → Type` is a {anchorTerm Fun00Type}`Type 1`, and {anchorTerm Fun12Type}`Type 1 → Type 2` is a {anchorTerm Fun12Type}`Type 3`.
 
 函数类型占据了可以同时包含参数类型和返回类型的最小宇宙。
-这意味着 {anchorTerm NatNatType}`Nat → Nat` 是一个 {anchorTerm NatNatType}`Type`，{anchorTerm Fun00Type}`Type → Type` 是一个 {anchorTerm Fun00Type}`Type 1`，而 {anchorTerm Fun12Type}`Type 3` 是一个 {anchorTerm Fun12Type}`Type 1 → Type 2`。
+因此，{anchorTerm NatNatType}`Nat → Nat` 的类型为 {anchorTerm NatNatType}`Type`，{anchorTerm Fun00Type}`Type → Type` 的类型为 {anchorTerm Fun00Type}`Type 1`，而 {anchorTerm Fun12Type}`Type 1 → Type 2` 的类型为 {anchorTerm Fun12Type}`Type 3`。
 
 -- There is one exception to this rule.
 -- If the return type of a function is a {anchorTerm PropType}`Prop`, then the whole function type is in {anchorTerm PropType}`Prop`, even if the argument is in a larger universe such as {anchorTerm SomeTypes}`Type` or even {anchorTerm SomeTypes}`Type 1`.

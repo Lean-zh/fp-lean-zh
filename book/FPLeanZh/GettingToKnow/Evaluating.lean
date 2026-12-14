@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -201,7 +202,7 @@ tag := "evaluating-messages"
 会产生一个相当长的错误消息：
 
 ```anchorError stringAppendReprFunction
-could not synthesize a 'ToExpr', 'Repr', or 'ToString' instance for type
+Could not synthesize a `ToExpr`, `Repr`, or `ToString` instance for type
   String → String
 ```
 

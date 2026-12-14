@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -32,11 +33,11 @@ tag := "arithmetic-classes"
 %%%
 
 -- Most arithmetic operators are available in a heterogeneous form, where the arguments may have different type and an output parameter decides the type of the resulting expression.
--- For each heterogeneous operator, there is a corresponding homogeneous version that can found by removing the letter {lit}`h`, so that {moduleName}`HAdd.hAdd` becomes {moduleName}`Add.add`.
+-- For each heterogeneous operator, there is a corresponding homogeneous version that can be found by removing the letter {lit}`h`, so that {moduleName}`HAdd.hAdd` becomes {moduleName}`Add.add`.
 -- The following arithmetic operators are overloaded:
 
 多数算术运算符都是可以进行异质运算的。这意味着参数可能有不同的类型，并且输出参数决定了结果表达式的类型。
-对于每个异质运算符，都有一个同质运算符与其对应。可以通过删除字母 {lit}`h` 来找到，比如 {moduleName}`HAdd.hAdd` 变为 {moduleName}`Add.add`。
+每个异质运算符都有一个对应的同质版本，去掉字母 {lit}`h` 即可找到它。例如，{moduleName}`HAdd.hAdd` 对应 {moduleName}`Add.add`。
 下面的算术运算符都可以被重载：
 
 -- :::table +header
@@ -227,10 +228,10 @@ tag := "equality-and-ordering"
 某些值，例如函数，无法检查其等价性。例如，{anchorTerm functionEq}`(fun (x : Nat) => 1 + x) == (Nat.succ ·)` 会产生错误：
 
 ```anchorError functionEq
-failed to synthesize
+failed to synthesize instance of type class
   BEq (Nat → Nat)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
 -- As this message indicates, {lit}`==` is overloaded using a type class.
@@ -295,10 +296,10 @@ Hint: Additional diagnostic information may be available using the `set_option d
 例如，{anchorTerm funEqDec}`if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"` 会导致：
 
 ```anchorError funEqDec
-failed to synthesize
+failed to synthesize instance of type class
   Decidable ((fun x => 1 + x) = fun x => x.succ)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
 -- The following propositions, that are usually decidable, are overloaded with type classes:
@@ -371,17 +372,19 @@ instance : LE Pos where
 ```
 
 -- These propositions are not decidable by default because Lean doesn't unfold the definitions of propositions while synthesizing an instance.
--- This can be bridged using the {anchorName DecLTLEPos}`inferInstanceAs` operator, which finds an instance for a given class if it exists:
+-- This can be bridged using the {anchorName DecLTLEPos}`inferInstance` operator, which finds an instance if it exists.
+-- The type annotations direct {anchorName DecLTLEPos}`inferInstance` to infer instances of {anchorTerm DecLTLEPos}`Decidable (x.toNat < y.toNat)` and {anchorTerm DecLTLEPos}`Decidable (x.toNat ≤ y.toNat)`, which are the unfolded versions:
 
 这些命题默认情况下是不可判定的，因为 Lean 在合成实例时不会展开命题的定义。
-这可以使用 {anchorName DecLTLEPos}`inferInstanceAs` 运算符来弥合，该运算符在存在时为给定类查找实例：
+可以用 {anchorName DecLTLEPos}`inferInstance` 运算符解决这个问题。只要相应的实例存在，它就能找到该实例。
+类型标注引导 {anchorName DecLTLEPos}`inferInstance` 推断展开后的 {anchorTerm DecLTLEPos}`Decidable (x.toNat < y.toNat)` 和 {anchorTerm DecLTLEPos}`Decidable (x.toNat ≤ y.toNat)` 的实例：
 
 ```anchor DecLTLEPos
 instance {x : Pos} {y : Pos} : Decidable (x < y) :=
-  inferInstanceAs (Decidable (x.toNat < y.toNat))
+  (inferInstance : Decidable (x.toNat < y.toNat))
 
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
-  inferInstanceAs (Decidable (x.toNat ≤ y.toNat))
+  (inferInstance : Decidable (x.toNat ≤ y.toNat))
 ```
 
 -- The type checker confirms that the definitions of the propositions match.
@@ -392,11 +395,11 @@ instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
 
 ```anchor LTLEMismatch
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
-  inferInstanceAs (Decidable (x.toNat < y.toNat))
+  (inferInstance : Decidable (x.toNat < y.toNat))
 ```
 ```anchorError LTLEMismatch
 Type mismatch
-  inferInstanceAs (Decidable (x.toNat < y.toNat))
+  inferInstance
 has type
   Decidable (x.toNat < y.toNat)
 but is expected to have type

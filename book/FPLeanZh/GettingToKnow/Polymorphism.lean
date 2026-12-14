@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -503,17 +504,17 @@ some 2
 ```
 
 ```anchorError headNoneBad
-don't know how to synthesize implicit argument 'α'
-  @List.nil ?m.41782
+don't know how to synthesize implicit argument `α`
+  @List.nil ?m.3
 context:
-⊢ Type ?u.41779
+⊢ Type ?u.71462
 ```
 
 ```anchorError headNoneBad
-don't know how to synthesize implicit argument 'α'
-  @_root_.List.head? ?m.41782 []
+don't know how to synthesize implicit argument `α`
+  @_root_.List.head? ?m.3 []
 context:
-⊢ Type ?u.41779
+⊢ Type ?u.71462
 ```
 
 -- This is because Lean was unable to fully determine the expression's type.
@@ -973,7 +974,7 @@ def allTools : List WoodSplittingTool := [
 #eval allTools
 ```
 ```anchorError evalAllTools
-could not synthesize a 'ToExpr', 'Repr', or 'ToString' instance for type
+Could not synthesize a `ToExpr`, `Repr`, or `ToString` instance for type
   List WoodSplittingTool
 ```
 

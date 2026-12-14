@@ -44,8 +44,8 @@ lean_exe feline {
 }
 
 @[default_target]
-lean_exe examples {
-  root := `Main
+lean_exe countdown {
+  root := `Examples.HelloWorld
 }
 
 @[default_target]

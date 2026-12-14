@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -73,7 +74,6 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError sumEq1
 unsolved goals
-case h
 xs : List Nat
 ⊢ NonTail.sum xs = Tail.sum xs
 ```
@@ -95,12 +95,12 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError sumEq2a
 unsolved goals
-case h.nil
+case nil
 ⊢ NonTail.sum [] = Tail.sum []
 ```
 ```anchorError sumEq2b
 unsolved goals
-case h.cons
+case cons
 y : Nat
 ys : List Nat
 ih : NonTail.sum ys = Tail.sum ys
@@ -131,7 +131,7 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError sumEq4
 unsolved goals
-case h.cons
+case cons
 y : Nat
 ys : List Nat
 ih : NonTail.sum ys = Tail.sum ys
@@ -151,7 +151,7 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 在结果目标中，{anchorName TailSum}`sumHelper` 执行了一步计算并将 {anchorName sumEq5}`y` 加到累加器上：
 ```anchorError sumEq5
 unsolved goals
-case h.cons
+case cons
 y : Nat
 ys : List Nat
 ih : NonTail.sum ys = Tail.sum ys
@@ -170,7 +170,7 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError sumEq6
 unsolved goals
-case h.cons
+case cons
 y : Nat
 ys : List Nat
 ih : NonTail.sum ys = Tail.sum ys
@@ -529,7 +529,6 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError nonTailEqReal0
 unsolved goals
-case h
 xs : List Nat
 ⊢ NonTail.sum xs = Tail.sum xs
 ```
@@ -542,7 +541,6 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError nonTailEqReal1
 unsolved goals
-case h
 xs : List Nat
 ⊢ NonTail.sum xs = Tail.sumHelper 0 xs
 ```
@@ -569,7 +567,6 @@ theorem non_tail_sum_eq_tail_sum : NonTail.sum = Tail.sum := by
 ```
 ```anchorError nonTailEqReal2
 unsolved goals
-case h
 xs : List Nat
 ⊢ 0 + NonTail.sum xs = Tail.sumHelper 0 xs
 ```
@@ -754,7 +751,6 @@ theorem non_tail_reverse_eq_tail_reverse :
 这会产生一个合适的目标：
 ```anchorError reverseEqStart
 unsolved goals
-case h.h
 α : Type u_1
 xs : List α
 ⊢ NonTail.reverse xs = Tail.reverse xs

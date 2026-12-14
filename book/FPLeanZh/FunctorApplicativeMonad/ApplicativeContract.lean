@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -148,7 +149,7 @@ def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
 将 {kw}`do` 记法替换为显式使用 {lit}`>>=` 可以更容易地应用 {anchorName MonadSeqDesugar}`Monad` 规则：
 
 ```anchor MonadSeqDesugar
-def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
+def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β :=
   f >>= fun g =>
   x () >>= fun y =>
   pure (g y)

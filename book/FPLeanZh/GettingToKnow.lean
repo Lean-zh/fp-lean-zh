@@ -1,9 +1,11 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 import FPLeanZh.GettingToKnow.Evaluating
 import FPLeanZh.GettingToKnow.Types
 import FPLeanZh.GettingToKnow.FunctionsDefinitions
 import FPLeanZh.GettingToKnow.Structures
+import FPLeanZh.GettingToKnow.Strings
 import FPLeanZh.GettingToKnow.DatatypesPatterns
 import FPLeanZh.GettingToKnow.Polymorphism
 import FPLeanZh.GettingToKnow.Conveniences
@@ -60,6 +62,8 @@ Lean 也是如此：它实现了语言服务器协议（Language Server Protocol
 {include 1 FPLeanZh.GettingToKnow.DatatypesPatterns}
 
 {include 1 FPLeanZh.GettingToKnow.Polymorphism}
+
+{include 1 FPLeanZh.GettingToKnow.Strings}
 
 {include 1 FPLeanZh.GettingToKnow.Conveniences}
 

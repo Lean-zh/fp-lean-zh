@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -79,10 +80,10 @@ def OptionT (m : Type u → Type v) (α : Type u) : Type v :=
 ```anchor getSomeInput
 def getSomeInput : OptionT IO String := do
   let input ← (← IO.getStdin).getLine
-  let trimmed := input.trim
-  if trimmed == "" then
+  let trimmed := input.trimAscii
+  if trimmed.isEmpty then
     failure
-  else pure trimmed
+  else pure trimmed.copy
 ```
 -- This particular application tracks users with their name and their favorite species of beetle:
 
@@ -246,6 +247,7 @@ OptionT.mk do
   | some x => f x
 ={
 /-- Desugaring `do`-notation -/
+by simp only [bind_pure, pure_bind]
 }=
 OptionT.mk
   (pure (some v) >>= fun y =>

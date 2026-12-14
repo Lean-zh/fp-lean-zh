@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -937,10 +938,10 @@ tag := "string-interpolation"
 产生错误
 
 ```anchorError interpolationOops
-failed to synthesize
+failed to synthesize instance of type class
   ToString (Nat → Nat)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
 -- This is because there is no standard way to convert functions into strings.

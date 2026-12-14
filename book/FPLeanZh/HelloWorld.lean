@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 import FPLeanZh.HelloWorld.RunningAProgram

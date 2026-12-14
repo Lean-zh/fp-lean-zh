@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -156,7 +157,7 @@ in the application
 警告格式如下：
 
 ```anchorWarning add1_warn
-declaration uses 'sorry'
+declaration uses `sorry`
 ```
 
 -- # Unicode

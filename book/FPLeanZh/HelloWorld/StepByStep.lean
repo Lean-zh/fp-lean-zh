@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 
@@ -29,7 +30,7 @@ tag := "step-by-step"
   let stdout ← IO.getStdout
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
@@ -46,7 +47,7 @@ tag := "stdio"
   let stdout ← IO.getStdout
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
@@ -83,7 +84,7 @@ tag := "asking-a-question"
 ```anchor block3
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
@@ -122,52 +123,52 @@ tag := "asking-a-question"
 得到的行（{lit}`"David\n"`）与 {anchorTerm block5}`input` 关联，其中转义序列 {lit}`\n` 表示换行符。
 
 ```anchor block5
-  let name := input.dropRightWhile Char.isWhitespace
+  let name := input.dropEndWhile Char.isWhitespace
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
--- The next line, {anchor line5}`let name := input.dropRightWhile Char.isWhitespace`, is a {kw}`let` statement.
+-- The next line, {anchor line5}`let name := input.dropEndWhile Char.isWhitespace`, is a {kw}`let` statement.
 -- Unlike the other {kw}`let` statements in this program, it uses {anchorTerm block5}`:=` instead of {anchorTerm line4}`←`.
 -- This means that the expression will be evaluated, but the resulting value need not be an {moduleTerm}`IO` action and will not be executed.
--- In this case, {moduleTerm}`String.dropRightWhile` takes a string and a predicate over characters and returns a new string from which all the characters at the end of the string that satisfy the predicate have been removed.
+-- In this case, {moduleName}`String.dropEndWhile` takes a string and a {ref "string-matching"}[pattern] and returns a {tech}[string slice] from which all substrings at the end of the string that match the pattern have been removed.
 -- For example,
 
-下一行 {anchor line5}`let name := input.dropRightWhile Char.isWhitespace` 是一个 {kw}`let` 语句。
+下一行 {anchor line5}`let name := input.dropEndWhile Char.isWhitespace` 是一条 {kw}`let` 语句。
 与该程序中的其他 {kw}`let` 语句不同，它使用 {anchorTerm block5}`:=` 而不是 {anchorTerm line4}`←`。
 这意味着表达式将被求值，但结果值不需要是 {moduleTerm}`IO` 活动，也不会被执行。
-在这种情况下，{moduleTerm}`String.dropRightWhile` 接受一个字符串和一个字符上的谓词，并返回一个新字符串，从中删除了字符串末尾满足谓词的所有字符。
+这里，{moduleName}`String.dropEndWhile` 接受一个字符串和一个{ref "string-matching"}[模式]，从末尾连续去掉所有与模式匹配的子串，返回剩余的{tech}[字符串切片]。
 例如，
 
 ```anchorTerm dropBang (module := Examples.HelloWorld)
-#eval "Hello!!!".dropRightWhile (· == '!')
+#eval "Hello!!!".dropEndWhile (· == '!')
 ```
 
 -- yields
 会产生
 
 ```anchorInfo dropBang (module := Examples.HelloWorld)
-"Hello"
+Hello
 ```
 
 -- and
 以及
 
 ```anchorTerm dropNonLetter (module := Examples.HelloWorld)
-#eval "Hello...   ".dropRightWhile (fun c => not (c.isAlphanum))
+#eval "Hello...   ".dropEndWhile (fun c => not (c.isAlphanum))
 ```
 
 -- yields
 产生
 
 ```anchorInfo dropNonLetter (module := Examples.HelloWorld)
-"Hello"
+Hello
 ```
 
 -- in which all non-alphanumeric characters have been removed from the right side of the string.
 
--- In the current line of the program, whitespace characters (including the newline) are removed from the right side of the input string, resulting in {moduleTerm (module := Examples.HelloWorld)}`"David"`, which is associated with {anchorTerm block5}`name` for the remainder of the block.
+-- In the current line of the program, whitespace characters (including the newline) are removed from the right side of the input string, resulting in {lit}`David`, which is associated with {anchorTerm block5}`name` for the remainder of the block.
 
-其中所有非字母数字字符都从字符串的右侧被删除。
+这一行去掉了输入末尾的空白字符（包括换行符），得到 {lit}`David`。在代码块的剩余部分，{anchorTerm block5}`name` 就表示这个值。
 在程序的当前行中，空白字符（包括换行符）从输入字符串的右侧被删除，得到 {moduleTerm (module := Examples.HelloWorld)}`"David"`，它与 {anchorTerm block5}`name` 关联，用于块的其余部分。
 
 -- # Greeting the User
@@ -334,7 +335,8 @@ def main : IO Unit := runActions from5
 -- Running this program results in the following output:
 运行这个程序会产生以下输出：
 
-```anchorInfo countdown5 (module := Examples.HelloWorld)
+```commands countdownFromFive ""
+$ countdown
 5
 4
 3

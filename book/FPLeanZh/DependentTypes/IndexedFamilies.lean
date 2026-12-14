@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -364,8 +365,8 @@ def List.zip : List α → List β → List (α × β)
 ```
 ```anchorError zipMissing
 Missing cases:
-(List.cons _ _), []
 [], (List.cons _ _)
+(List.cons _ _), []
 ```
 
 -- This is because the constructor used in the first pattern, {anchorName Vect}`nil` or {anchorName Vect}`cons`, _refines_ the type checker's knowledge about the length {anchorName VectZip}`n`.

@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -291,40 +292,20 @@ instance : Monad Id where
 使用恒等单子时，{anchorName mapMId}`mapM`等同于{anchorName Names (show:=map)}`Functor.map`。但是要以这种方式调用它，Lean需要额外的提示来表明目标单子是 {anchorName mapMId}`Id`：
 
 ```anchor mapMId
-#eval mapM (m := Id) (· + 1) [1, 2, 3, 4, 5]
+def numbers := mapM (m := Id) (do return · + 1) [1, 2, 3, 4, 5]
 ```
-```anchorInfo mapMId
-[2, 3, 4, 5, 6]
-```
-
--- Omitting the hint results in an error:
-
-省略提示则会导致错误：
-
-```anchor mapMIdNoHint
-#eval mapM (· + 1) [1, 2, 3, 4, 5]
-```
-```anchorError mapMIdNoHint
-failed to synthesize
-  HAdd Nat Nat (?m.4 ?m.3)
-
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-```
-
--- In this error, the application of one metavariable to another indicates that Lean doesn't run the type-level computation backwards.
--- The return type of the function is expected to be the monad applied to some other type.
--- Similarly, using {anchorName mapMIdId}`mapM` with a function whose type doesn't provide any specific hints about which monad is to be used results in an “instance problem is stuck” message:
-
-导致错误的原因是：一个元变量应用于另一个元变量，使得Lean不会反向运行类型计算。
-函数的返回类型应该是应用于其他类型参数的单子。
-类似地，将 {anchorName mapMIdId}`mapM` 和未提供任何特定单子类型信息的函数一起使用，会导致 “instance problem stuck” 错误：
+使用 {anchorName mapMIdId}`mapM` 时，如果上下文中的类型没有提示应当使用哪个单子，就会出现“instance problem is stuck”的消息：
 
 ```anchor mapMIdId
-#eval mapM (fun (x : Nat) => x) [1, 2, 3, 4, 5]
+def numbers := mapM (do return · + 1) [1, 2, 3, 4, 5]
 ```
 ```anchorError mapMIdId
-typeclass instance problem is stuck, it is often due to metavariables
-  Monad ?m.22785
+typeclass instance problem is stuck
+  Pure ?m.6
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Pure` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
 ```
 
 -- # The Monad Contract

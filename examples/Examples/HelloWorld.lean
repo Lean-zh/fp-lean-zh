@@ -14,20 +14,18 @@ stop discarding
 
 -- ANCHOR_END: MainTypes
 
-/-- info:
-"Hello"
--/
+/-- info: Hello -/
 #check_msgs in
 -- ANCHOR: dropBang
-#eval "Hello!!!".dropRightWhile (· == '!')
+#eval "Hello!!!".dropEndWhile (· == '!')
 -- ANCHOR_END: dropBang
 
 /-- info:
-"Hello"
+Hello
 -/
 #check_msgs in
 -- ANCHOR: dropNonLetter
-#eval "Hello...   ".dropRightWhile (fun c => not (c.isAlphanum))
+#eval "Hello...   ".dropEndWhile (fun c => not (c.isAlphanum))
 -- ANCHOR_END: dropNonLetter
 
 
@@ -101,9 +99,18 @@ def runActions : List (IO Unit) → IO Unit
 def main : IO Unit := runActions from5
 -- ANCHOR_END: main
 
--- ANCHOR: countdown5
+/--
+info: 5
+4
+3
+2
+1
+Blast off!
+-/
+#check_msgs in
+-- ANCHOR: countdownFromFive
 #eval main
--- ANCHOR_END: countdown5
+-- ANCHOR_END: countdownFromFive
 
 evaluation steps : IO Unit {{{ evalMain }}}
 -- ANCHOR: evalMain

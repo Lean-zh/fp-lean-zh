@@ -42,7 +42,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   α
 
-Note: The value of parameter 'α' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `α` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 -/
 #check_msgs in
 -- ANCHOR: WithParameterBeforeColonDifferentNames
@@ -59,7 +59,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   α
 
-Note: The value of parameter 'α' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `α` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 -/
 #check_msgs in
 -- ANCHOR: WithNamedIndex
@@ -79,9 +79,9 @@ inductive WithIndex : Type u → Type (u + 1) where
 error: Invalid universe level in constructor `ParamAfterIndex.test1`: Parameter `γ` has type
   Type u
 at universe level
-  u+2
+  u + 2
 which is not less than or equal to the inductive type's resulting universe level
-  u+1
+  u + 1
 -/
 #check_msgs in
 -- ANCHOR: ParamAfterIndex
@@ -99,7 +99,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   n
 
-Note: The value of parameter 'n' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `n` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 -/
 #check_msgs in
 -- ANCHOR: NatParamFour

@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -484,7 +485,7 @@ theorem Nat.le_succ_of_le : n ≤ m → n ≤ m + 1 := by
 ```
 ```anchorError le_succ_of_le3
 unsolved goals
-case refl.a
+case refl
 n m : Nat
 ⊢ n.le n
 ```
@@ -521,7 +522,7 @@ theorem Nat.le_succ_of_le : n ≤ m → n ≤ m + 1 := by
 ```
 ```anchorError le_succ_of_le5
 unsolved goals
-case step.a
+case step
 n m m✝ : Nat
 a✝ : n.le m✝
 ih : n ≤ m✝ + 1
@@ -868,7 +869,7 @@ termination_by xs.length
 警告位于名称 {anchorName mergeSortSorry}`mergeSort` 上：
 
 ```anchorWarning mergeSortSorry
-declaration uses 'sorry'
+declaration uses `sorry`
 ```
 -- Because there are no errors, the proposed propositions are enough to establish termination.
 
@@ -898,8 +899,7 @@ termination_by xs.length
 
 ```anchorError mergeSortNeedsGte
 unsolved goals
-case h
-α : Type ?u.80367
+α : Type ?u.3
 inst✝ : Ord α
 xs : List α
 h : ¬xs.length < 2
@@ -932,7 +932,7 @@ termination_by xs.length
 同样，只会有一个警告。
 
 ```anchorWarning mergeSortGteStarted
-declaration uses 'sorry'
+declaration uses `sorry`
 ```
 
 -- There is one promising assumption available: {lit}`h : ¬List.length xs < 2`, which comes from the {kw}`if`.
@@ -1013,7 +1013,7 @@ with errors
 failed to infer structural recursion:
 Not considering parameter k of div:
   it is unchanged in the recursive calls
-Cannot use parameter k:
+Cannot use parameter n:
   failed to eliminate recursive application
     div (n - k) k
 

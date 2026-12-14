@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -209,8 +210,8 @@ def main (argv : List String) : IO UInt32 := do
   stdout.putStrLn "How would you like to be addressed?"
   stdout.flush
 
-  let name := (← stdin.getLine).trim
-  if name == "" then
+  let name := (← stdin.getLine).trimAscii
+  if name.isEmpty then
     stderr.putStrLn s!"No name provided"
     return 1
 
@@ -222,31 +223,50 @@ def main (argv : List String) : IO UInt32 := do
 
 不带参数运行它并输入名字 {lit}`David` 会产生与前一个版本相同的结果：
 
-```commands «early-return» "early-return"
-$ expect -f ./run # lean --run EarlyReturn.lean
-How would you like to be addressed?
-David
-Hello, David!
+```interaction «early-return» "early-return"
+{ command := "lean", args := #["--run", "EarlyReturn.lean"],
+  script := #[
+    .expect "How would you like to be addressed?",
+    .send "David",
+    .expect "Hello, David!",
+    .exitCode 0] }
+---
+$ lean --run EarlyReturn.lean
+< How would you like to be addressed?
+> David
+< Hello, David!
 ```
 
 -- Providing the name as a command-line argument instead of an answer causes an error:
 
 将名字作为命令行参数而不是回答提供会导致错误：
 
-```commands «early-return» "early-return"
-$ expect -f ./too-many-args # lean --run EarlyReturn.lean David
-Expected no arguments, but got 1
+```interaction «early-return» "early-return"
+{ command := "lean", args := #["--run", "EarlyReturn.lean", "David"],
+  script := #[
+    .expect "Expected no arguments, but got 1",
+    .exitCode 1] }
+---
+$ lean --run EarlyReturn.lean David
+< Expected no arguments, but got 1
 ```
 
 -- And providing no name causes the other error:
 
 不提供名字会导致另一个错误：
 
-```commands «early-return» "early-return"
-$ expect -f ./no-name # lean --run EarlyReturn.lean
-How would you like to be addressed?
-
-No name provided
+```interaction «early-return» "early-return"
+{ command := "lean", args := #["--run", "EarlyReturn.lean"],
+  script := #[
+    .expect "How would you like to be addressed?",
+    .send "",
+    .expect "No name provided",
+    .exitCode 1] }
+---
+$ lean --run EarlyReturn.lean
+< How would you like to be addressed?
+>
+< No name provided
 ```
 
 -- The program that uses early return avoids needing to nest the control flow, as is done in this version that does not use early return:
@@ -265,8 +285,8 @@ def main (argv : List String) : IO UInt32 := do
     stdout.putStrLn "How would you like to be addressed?"
     stdout.flush
 
-    let name := (← stdin.getLine).trim
-    if name == "" then
+    let name := (← stdin.getLine).trimAscii
+    if name.isEmpty then
       stderr.putStrLn s!"No name provided"
       pure 1
     else
@@ -320,26 +340,26 @@ tag := "loops"
 tag := "looping-with-forM"
 %%%
 
--- Lean includes a type class that describes looping over a container type in some monad.
+-- Lean includes a type class that describes looping over a container type.
 -- This class is called {anchorName ForM}`ForM`:
 
-Lean 包含一个类型类，用于描述在某个单子中循环遍历容器类型。
+Lean 用一个类型类描述如何遍历容器。
 这个类称为 {anchorName ForM}`ForM`：
 
 ```anchor ForM
 class ForM (m : Type u → Type v) (γ : Type w₁)
     (α : outParam (Type w₂)) where
-  forM [Monad m] : γ → (α → m PUnit) → m PUnit
+  forM (coll : γ) (f : α → m PUnit) : m PUnit
 ```
 -- This class is quite general.
--- The parameter {anchorName ForM}`m` is a monad with some desired effects, {anchorName ForM}`γ` is the collection to be looped over, and {anchorName ForM}`α` is the type of elements from the collection.
--- Typically, {anchorName ForM}`m` is allowed to be any monad, but it is possible to have a data structure that e.g. only supports looping in {anchorName printArray}`IO`.
--- The method {anchorName ForM}`forM` takes a collection, a monadic action to be run for its effects on each element from the collection, and is then responsible for running the actions.
+-- The parameter {anchorName ForM}`m` allows some desired effects and is typically a monad, {anchorName ForM}`γ` is the collection to be looped over, and {anchorName ForM}`α` is the type of elements from the collection.
+-- Usually, {anchorName ForM}`m` is allowed to be any monad, but it is possible to have a data structure that e.g. only supports looping in {anchorName printArray}`IO`.
+-- The method {anchorName ForM}`forM` takes a collection and an action to be run for its effects on each element from the collection, and is then responsible for running the actions.
 
 这个类非常通用。
-参数 {anchorName ForM}`m` 是具有某些所需效果的单子，{anchorName ForM}`γ` 是要循环遍历的集合，{anchorName ForM}`α` 是集合中元素的类型。
-通常，{anchorName ForM}`m` 可以是任何单子，但也可能存在例如仅支持在 {anchorName printArray}`IO` 中循环的数据结构。
-方法 {anchorName ForM}`forM` 接受一个集合和一个单子操作，该操作将针对集合中的每个元素运行以产生效果，然后负责运行这些操作。
+参数 {anchorName ForM}`m` 指定允许的作用，通常是一个单子。{anchorName ForM}`γ` 是要遍历的集合类型，{anchorName ForM}`α` 是元素类型。
+通常可以用任何单子作为 {anchorName ForM}`m`，但也有数据结构只支持在特定单子（例如 {anchorName printArray}`IO`）中遍历。
+方法 {anchorName ForM}`forM` 接受一个集合和一个要对每个元素执行的动作，负责逐一执行这些动作以产生相应的作用。
 
 -- The instance for {anchorName ListForM}`List` allows {anchorName ListForM}`m` to be any monad, it sets {anchorName ForM}`γ` to be {anchorTerm ListForM}`List α`, and sets the class's {anchorName ForM}`α` to be the same {anchorName ListForM}`α` found in the list:
 
@@ -352,15 +372,13 @@ def List.forM [Monad m] : List α → (α → m PUnit) → m PUnit
     action x
     forM xs action
 
-instance : ForM m (List α) α where
+instance [Monad m] : ForM m (List α) α where
   forM := List.forM
 ```
 -- The {ref "reader-io-implementation"}[function {anchorName doList (module := DirTree)}`doList` from {lit}`doug`] is {anchorName ForM}`forM` for lists.
--- Because {anchorName countLettersForM}`forM` is intended to be used in {kw}`do`-blocks, it uses {anchorName ForM}`Monad` rather than {anchorName OptionTExec}`Applicative`.
 -- {anchorName ForM}`forM` can be used to make {anchorName countLettersForM}`countLetters` much shorter:
 
 {ref "reader-io-implementation"}[{lit}`doug` 中的函数 {anchorName doList (module := DirTree)}`doList`] 是列表的 {anchorName ForM}`forM`。
-因为 {anchorName countLettersForM}`forM` 旨在用于 {kw}`do` 块中，所以它使用 {anchorName ForM}`Monad` 而不是 {anchorName OptionTExec}`Applicative`。
 {anchorName ForM}`forM` 可用于使 {anchorName countLettersForM}`countLetters` 更短：
 
 ```anchor countLettersForM
@@ -386,7 +404,7 @@ def Many.forM [Monad m] : Many α → (α → m PUnit) → m PUnit
     action first
     forM (rest ()) action
 
-instance : ForM m (Many α) α where
+instance [Monad m] : ForM m (Many α) α where
   forM := Many.forM
 ```
 
@@ -415,7 +433,7 @@ def AllLessThan.forM [Monad m]
       countdown n
   countdown coll.num
 
-instance : ForM m AllLessThan Nat where
+instance [Monad m] : ForM m AllLessThan Nat where
   forM := AllLessThan.forM
 ```
 -- Running {anchorName AllLessThanForMRun}`IO.println` on each number less than five can be accomplished with {anchorName ForM}`ForM`:
@@ -451,11 +469,11 @@ partial def LinesOf.forM
 instance : ForM IO LinesOf String where
   forM := LinesOf.forM
 ```
--- The definition of {anchorName ForM}`ForM` is marked {kw}`partial` because there is no guarantee that the stream is finite.
--- In this case, {anchorName ranges}`IO.FS.Stream.getLine` works only in the {anchorName countToThree}`IO` monad, so no other monad can be used for looping.
+-- The definition of {anchorName LinesOf (module := ForMIO)}`LinesOf.forM` is marked {kw}`partial` because there is no guarantee that the stream is finite.
+-- In this case, {anchorName names}`IO.FS.Stream.getLine` works only in the {anchorName countToThree}`IO` monad, so no other monad can be used for looping.
 
-{anchorName ForM}`ForM` 的定义被标记为 {kw}`partial`，因为不能保证流是有限的。
-在这种情况下，{anchorName ranges}`IO.FS.Stream.getLine` 仅在 {anchorName countToThree}`IO` 单子中工作，因此不能使用其他单子进行循环。
+由于无法保证流是有限的，{anchorName LinesOf (module := ForMIO)}`LinesOf.forM` 的定义标记为 {kw}`partial`。
+这里的 {anchorName names}`IO.FS.Stream.getLine` 只能在 {anchorName countToThree}`IO` 单子中使用，因此遍历时也只能使用这个单子。
 
 -- This example program uses this looping construct to filter out lines that don't contain letters:
 
@@ -579,23 +597,22 @@ def countToThree (n : Nat) : IO Unit := do
 3
 ```
 
+:::paragraph
 -- The {kw}`for`{lit}` ...`{kw}`in`{lit}` ...`{kw}`do`{lit}` ...` syntax desugars to the use of a type class called {anchorName ForInIOAllLessThan}`ForIn`, which is a somewhat more complicated version of {anchorName ForM}`ForM` that keeps track of state and early termination.
 -- The standard library provides an adapter that converts a {anchorName ForM}`ForM` instance into a {anchorName ForInIOAllLessThan}`ForIn` instance, called {anchorName ForInIOAllLessThan}`ForM.forIn`.
+这个适配器内部使用 {anchorName countLettersForM}`StateT` 和 {anchorName runCatch}`ExceptT`，因此 {anchorName ForM}`ForM` 实例必须适用于单子变换器构造出来的单子。仅支持某个特定单子是不够的。
 -- To enable {kw}`for` loops based on a {anchorName ForM}`ForM` instance, add something like the following, with appropriate replacements for {anchorName AllLessThan}`AllLessThan` and {anchorName AllLessThan}`Nat`:
-
 {kw}`for`{lit}` ...`{kw}`in`{lit}` ...`{kw}`do`{lit}` ...` 语法脱糖为使用名为 {anchorName ForInIOAllLessThan}`ForIn` 的类型类，它是 {anchorName ForM}`ForM` 的一个稍微复杂一点的版本，用于跟踪状态和提前终止。
 标准库提供了一个适配器，可以将 {anchorName ForM}`ForM` 实例转换为 {anchorName ForInIOAllLessThan}`ForIn` 实例，称为 {anchorName ForInIOAllLessThan}`ForM.forIn`。
 要启用基于 {anchorName ForM}`ForM` 实例的 {kw}`for` 循环，请添加类似以下内容，并适当替换 {anchorName AllLessThan}`AllLessThan` 和 {anchorName AllLessThan}`Nat`：
 
 ```anchor ForInIOAllLessThan
-instance : ForIn m AllLessThan Nat where
+instance [Monad m] : ForIn m AllLessThan Nat where
   forIn := ForM.forIn
 ```
--- Note, however, that this adapter only works for {anchorName ForM}`ForM` instances that keep the monad unconstrained, as most of them do.
--- This is because the adapter uses {anchorName SomeMonads (module:=Examples.MonadTransformers.Defs)}`StateT` and {anchorName SomeMonads (module:=Examples.MonadTransformers.Defs)}`ExceptT`, rather than the underlying monad.
+-- :::
 
-但是请注意，此适配器仅适用于保持单子不受约束的 {anchorName ForM}`ForM` 实例，大多数实例都是如此。
-这是因为适配器使用 {anchorName SomeMonads (module:=Examples.MonadTransformers.Defs)}`StateT` 和 {anchorName SomeMonads (module:=Examples.MonadTransformers.Defs)}`ExceptT`，而不是底层单子。
+:::
 
 -- Early return is supported in {kw}`for` loops.
 -- The translation of {kw}`do` blocks with early return into a use of an exception monad transformer applies equally well underneath {anchorName ForM}`ForM` as the earlier use of {anchorName OptionTExec}`OptionT` to halt iteration does.
@@ -626,104 +643,82 @@ def List.find? (p : α → Bool) (xs : List α) : Option α := do
   failure
 ```
 
--- A {anchorName ranges}`Std.Range` is a structure that consists of a starting number, an ending number, and a step.
--- They represent a sequence of natural numbers, from the starting number to the ending number, increasing by the step each time.
--- Lean has special syntax to construct ranges, consisting of square brackets, numbers, and colons that comes in four varieties.
--- The stopping point must always be provided, while the start and the step are optional, defaulting to {anchorTerm ranges}`0` and {anchorTerm ranges}`1`, respectively:
+{deftech}_区间_表示某一类型中从下界到上界的一串连续元素。
+端点可以是_开_的，此时区间不包含端点，也可以是_闭_的，此时区间包含端点。
+区间也可以无界，这时序列可以无限延伸，或者一直延伸到该类型的最小值或最大值。
 
-{anchorName ranges}`Std.Range` 是一个由起始数字、结束数字和步长组成的结构。
-它们表示一系列自然数，从起始数字到结束数字，每次增加步长。
-Lean 具有构造范围的特殊语法，由方括号、数字和冒号组成，有四种变体。
-必须始终提供停止点，而起始点和步长是可选的，分别默认为 {anchorTerm ranges}`0` 和 {anchorTerm ranges}`1`：
+:::paragraph
+Lean 用一组类型表示区间，类型名就能说明端点的性质。
+这些类型名都以 {lit}`R` 开头，接下来的两个字母分别表示下界和上界：
 
-:::table +header
-*
- *  Expression
- *  Start
- *  Stop
- *  Step
- *  As List
+* {lit}`o` 表示开端点，区间不包含该值。
+* {lit}`c` 表示闭端点，区间包含该值。
+* {lit}`i` 表示这一端无界，不限制取值。
 
-*
- *  {anchorTerm rangeStopContents}`[:10]`
- *  {anchorTerm ranges}`0`
- *  {anchorTerm rangeStop}`10`
- *  {anchorTerm ranges}`1`
- *  {anchorInfo rangeStopContents}`[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]`
-
-*
- *  {anchorTerm rangeStartStopContents}`[2:10]`
- *  {anchorTerm rangeStartStopContents}`2`
- *  {anchorTerm rangeStartStopContents}`10`
- *  {anchorTerm ranges}`1`
- *  {anchorInfo rangeStartStopContents}`[2, 3, 4, 5, 6, 7, 8, 9]`
-
-*
- *  {anchorTerm rangeStopStepContents}`[:10:3]`
- *  {anchorTerm ranges}`0`
- *  {anchorTerm rangeStartStopContents}`10`
- *  {anchorTerm rangeStopStepContents}`3`
- *  {anchorInfo rangeStopStepContents}`[0, 3, 6, 9]`
-
-*
- *  {anchorTerm rangeStartStopStepContents}`[2:10:3]`
- *  {anchorTerm rangeStartStopStepContents}`2`
- *  {anchorTerm rangeStartStopStepContents}`10`
- *  {anchorTerm rangeStartStopStepContents}`3`
- *  {anchorInfo rangeStartStopStepContents}`[2, 5, 8]`
-
+例如，{anchorTerm names}`Std.Rco Nat` 表示左闭右开的 {anchorName names}`Nat` 序列，包含下界但不包含上界。{anchorTerm names}`Std.Roi Nat` 表示从下界的后继开始的无限 {anchorName names}`Nat` 序列。
+无界的区间未必有无限多个元素。例如，{anchorTerm names}`Std.Rio Nat` 虽然没有指定下界，但 {anchorName names}`Nat` 本身的最小值是 {anchorTerm names}`0`，所以这个序列是有限的。
 :::
 
--- Note that the starting number _is_ included in the range, while the stopping numbers is not.
--- All three arguments are {anchorName three}`Nat`s, which means that ranges cannot count down—a range where the starting number is greater than or equal to the stopping number simply contains no numbers.
+Lean 提供了构造区间的专用语法，可以分别指定两端的边界。
+在两个端点之间写三个点就能表示区间。端点可以是具体的值，也可以用星号表示无界。
+例如，从 {anchorTerm ranges}`3` 到 {anchorTerm ranges}`10` 的区间写作 {anchorTerm ranges}`3...10`，类型为 {anchorTerm ranges}`Std.Rco Nat`。
+区间默认左闭右开。
+也就是说，{anchorTerm ranges}`3...10` 包含 {anchorTerm ranges}`3`，但不包含 {anchorTerm ranges}`10`。
+可以用 {lit}`<` 显式指定下界或上界为开端点，用 {lit}`=` 指定上界为闭端点。
+{anchorTerm ranges}`3<...=10` 不包含 {anchorTerm ranges}`3`，但包含 {anchorTerm ranges}`10`。{anchorTerm ranges}`3...=10` 包含两个端点，而 {anchorTerm ranges}`3<...10` 两个端点都不包含。
+{anchorTerm ranges}`3<...=10` 的类型是 {anchorTerm ranges}`Std.Roc Nat`，{anchorTerm ranges}`3<...10` 的类型是 {anchorTerm ranges}`Std.Roo Nat`。
+区间 {anchorTerm ranges}`*...5` 包含 {anchorTerm ranges}`0`、{anchorTerm ranges}`1`、{anchorTerm ranges}`2`、{anchorTerm ranges}`3` 和 {anchorTerm ranges}`4`，而 {anchorTerm ranges}`3...*` 包含所有大于等于 {anchorTerm ranges}`3` 的自然数。
 
-请注意，起始数字 _包含_ 在范围内，而停止数字不包含。
-所有三个参数都是 {anchorName three}`Nat`，这意味着范围不能倒数——起始数字大于或等于停止数字的范围根本不包含任何数字。
+区间中的元素始终按升序排列。
+如果下界大于上界，区间就是空的，不会反向枚举。
+例如，{anchorTerm ranges}`10...3` 是空区间。
 
--- Ranges can be used with {kw}`for` loops to draw numbers from the range.
--- This program counts even numbers from four to eight:
-
-范围可以与 {kw}`for` 循环一起使用，以从范围中提取数字。
-此程序计算从 4 到 8 的偶数：
-
+:::paragraph
+只要有相应的类型类实例，就可以在 {kw}`for` 循环中依次取出区间内的值。
+下面的程序打印从四到八的偶数：
 ```anchor fourToEight
 def fourToEight : IO Unit := do
-  for i in [4:9:2] do
-    IO.println i
+  for i in 2...5 do
+    IO.println (i * 2)
 ```
--- Running it yields:
-
-运行它会产生：
-
+运行结果如下：
 ```anchorInfo fourToEightOut
 4
 6
 8
 ```
+下面的代码显示从 {anchorTerm showLetters}`'l'` 到 {anchorTerm showLetters}`'p'` 的字母：
+```anchor showLetters
+#eval do
+  for letter in 'l'...='p' do
+    IO.println letter
+```
+```anchorInfo showLetters
+l
+m
+n
+o
+p
+```
+:::
 
 
--- Finally, {kw}`for` loops support iterating over multiple collections in parallel, by separating the {kw}`in` clauses with commas.
--- Looping halts when the first collection runs out of elements, so the declaration:
-
-最后，{kw}`for` 循环支持通过用逗号分隔 {kw}`in` 子句来并行迭代多个集合。
-当第一个集合用完元素时，循环停止，因此声明：
+最后，{kw}`for` 循环还支持同时遍历多个集合，只需用逗号分隔各个 {kw}`in` 子句。
+任一集合的元素用完时循环就会停止，因此下面的声明
 
 ```anchor parallelLoop
 def parallelLoop := do
-  for x in ["currant", "gooseberry", "rowan"], y in [4:8] do
+  for x in ["currant", "gooseberry", "rowan"], y in 'a'...'e' do
     IO.println (x, y)
 ```
--- produces three lines of output:
-
-产生三行输出：
-
+会产生三行输出：
 ```anchor parallelLoopOut
 #eval parallelLoop
 ```
 ```anchorInfo parallelLoopOut
-(currant, 4)
-(gooseberry, 5)
-(rowan, 6)
+(currant, a)
+(gooseberry, b)
+(rowan, c)
 ```
 
 -- Many data structures implement an enhanced version of the {anchorName ForInIOAllLessThan}`ForIn` type class that adds evidence that the element was drawn from the collection to the loop body.
@@ -736,12 +731,12 @@ def parallelLoop := do
 
 ```anchor printArray
 def printArray [ToString α] (xs : Array α) : IO Unit := do
-  for h : i in [0:xs.size] do
+  for h : i in 0...xs.size do
     IO.println s!"{i}:\t{xs[i]}"
 ```
--- In this example, {anchorName printArray}`h` is evidence that {lit}`i ∈ [0:xs.size]`, and the tactic that checks whether {anchorTerm printArray}`xs[i]` is safe is able to transform this into evidence that {lit}`i < xs.size`.
+-- In this example, {anchorName printArray}`h` is evidence that {anchorTerm printArrayEv}`i ∈ 0...xs.size`, and the tactic that checks whether {anchorTerm printArrayEv}`xs[i]` is safe is able to transform this into evidence that {anchorTerm printArrayEv}`i < xs.size`.
 
-在此示例中，{anchorName printArray}`h` 是 {lit}`i ∈ [0:xs.size]` 的证据，并且检查 {anchorTerm printArray}`xs[i]` 是否安全的策略能够将其转换为 {lit}`i < xs.size` 的证据。
+这里，{anchorName printArray}`h` 是 {anchorTerm printArrayEv}`i ∈ 0...xs.size` 的证据。检查 {anchorTerm printArrayEv}`xs[i]` 是否安全的策略能将其转换成 {anchorTerm printArrayEv}`i < xs.size` 的证据。
 
 -- # Mutable Variables
 # 可变变量
@@ -758,10 +753,10 @@ tag := "let-mut"
 再一次，函数式编程被用来模拟命令式编程。
 
 -- A local mutable variable is introduced with {kw}`let mut` instead of plain {kw}`let`.
--- The definition {anchorName two}`two`, which uses the identity monad {anchorName sameBlock}`Id` to enable {kw}`do`-syntax without introducing any effects, counts to {anchorTerm ranges}`2`:
+-- The definition {anchorName two}`two`, which uses the identity monad {anchorName sameBlock}`Id` to enable {kw}`do`-syntax without introducing any effects, counts to {anchorTerm two_spec}`2`:
 
 局部可变变量是用 {kw}`let mut` 而不是普通的 {kw}`let` 引入的。
-定义 {anchorName two}`two` 使用恒等单子 {anchorName sameBlock}`Id` 来启用 {kw}`do` 语法而不引入任何效果，它计数到 {anchorTerm ranges}`2`：
+定义 {anchorName two}`two` 借助恒等单子 {anchorName sameBlock}`Id` 使用 {kw}`do` 语法，不引入任何作用。它会数到 {anchorTerm two_spec}`2`：
 
 ```anchor two
 def two : Nat := Id.run do
@@ -848,7 +843,8 @@ def List.count (p : α → Bool) (xs : List α) : Nat := Id.run do
 在尝试修改 {anchorName nonLocalMut}`found` 时产生以下错误：
 
 ```anchorError nonLocalMut
-`found` cannot be mutated, only variables declared using `let mut` can be mutated. If you did not intend to mutate but define `found`, consider using `let found` instead
+Variable `found` cannot be mutated. Only variables declared using `let mut` can be mutated.
+      If you did not intend to mutate but define `found`, consider using `let found` instead
 ```
 -- This is because the recursive function is written in the identity monad, and only the monad of the {kw}`do`-block in which the variable is introduced is transformed with {anchorName twoStateT}`StateT`.
 
@@ -898,7 +894,8 @@ example : Id Unit := do
   other
 ```
 ```anchorError letBodyNotBlock
-`x` cannot be mutated, only variables declared using `let mut` can be mutated. If you did not intend to mutate but define `x`, consider using `let x` instead
+Variable `x` cannot be mutated. Only variables declared using `let mut` can be mutated.
+      If you did not intend to mutate but define `x`, consider using `let x` instead
 ```
 -- However, a {kw}`do`-block that occurs under a {kw}`let`-statement that defines a name using {lit}`←` is considered part of the surrounding block.
 -- The following program is accepted:
@@ -929,7 +926,8 @@ example : Id Unit := do
     x := 5
 ```
 ```anchorError funArgNotBlock
-`x` cannot be mutated, only variables declared using `let mut` can be mutated. If you did not intend to mutate but define `x`, consider using `let x` instead
+Variable `x` cannot be mutated. Only variables declared using `let mut` can be mutated.
+      If you did not intend to mutate but define `x`, consider using `let x` instead
 ```
 
 -- If the {kw}`do` keyword is completely redundant, then it does not introduce a new block.
@@ -990,7 +988,7 @@ example : Id Unit := do
 ```anchor doForSame
 example : Id Unit := do
   let mut x := 0
-  for y in [1:5] do
+  for y in 1...5 do
    x := x + y
 ```
 

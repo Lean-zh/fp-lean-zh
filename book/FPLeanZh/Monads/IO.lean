@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -69,16 +70,16 @@ Nat.succ : Nat → Nat
 
 而
 
-```anchor printCharIsAlpha
-#print Char.isAlpha
+```anchor printStringToLower
+#print String.toLower
 ```
 -- results in
 
 的结果为
 
-```anchorInfo printCharIsAlpha
-def Char.isAlpha : Char → Bool :=
-fun c => c.isUpper || c.isLower
+```anchorInfo printStringToLower
+def String.toLower : String → String :=
+fun s => String.map Char.toLower s
 ```
 
 -- Sometimes, the output of {kw}`#print` includes Lean features that have not yet been presented in this book.
@@ -86,19 +87,19 @@ fun c => c.isUpper || c.isLower
 
 有时，{kw}`#print` 的输出包含了本书中尚未展示的 Lean 特性。例如：
 
-```anchor printListIsEmpty
-#print List.isEmpty
+```anchor printListHeadHuh
+#print List.head?
 ```
 -- produces
 
 会产生
 
-```anchorInfo printListIsEmpty
-def List.isEmpty.{u} : {α : Type u} → List α → Bool :=
+```anchorInfo printListHeadHuh
+def List.head?.{u} : {α : Type u} → List α → Option α :=
 fun {α} x =>
   match x with
-  | [] => true
-  | head :: tail => false
+  | [] => none
+  | a :: tail => some a
 ```
 -- which includes a {lit}`.{u}` after the definition's name, and annotates types as {anchorTerm names}`Type u` rather than just {anchorTerm names}`Type`.
 -- This can be safely ignored for now.
@@ -163,96 +164,98 @@ IO.Error.userError : String → IO.Error
 ```
 ```anchorInfo printEIO
 def EIO : Type → Type → Type :=
-fun ε => EStateM ε IO.RealWorld
+fun ε α => EST ε IO.RealWorld α
 ```
--- The {anchorName printEStateM}`EStateM` monad includes both errors and state—it's a combination of {anchorName names}`Except` and {anchorName State (module := Examples.Monads)}`State`.
--- It is defined using another type, {anchorName printEStateMResult}`EStateM.Result`:
+-- The {anchorName printEStateM}`EST` monad includes both errors and state—it's similar to a combination of {anchorName names}`Except` and {anchorName State (module := Examples.Monads)}`State`.
+-- It is defined using another type, {anchorName printEStateMResult}`EST.Out`:
 
-{anchorName printEStateM}`EStateM` 单子同时包括错误和状态——它是 {anchorName names}`Except` 和 {anchorName State (module := Examples.Monads)}`State` 的组合。
-它使用另一个类型 {anchorName printEStateMResult}`EStateM.Result` 定义：
+{anchorName printEStateM}`EST` 单子既能处理错误，又能传递状态，类似于 {anchorName names}`Except` 和 {anchorName State (module := Examples.Monads)}`State` 的组合。
+它的定义用到了另一个类型 {anchorName printEStateMResult}`EST.Out`：
 
 ```anchor printEStateM
-#print EStateM
+#print EST
 ```
 ```anchorInfo printEStateM
-def EStateM.{u} : Type u → Type u → Type u → Type u :=
-fun ε σ α => σ → EStateM.Result ε σ α
+def EST : Type → Type → Type → Type :=
+fun ε σ α => Void σ → EST.Out ε σ α
 ```
--- In other words, a program with type {anchorTerm EStateMNames}`EStateM ε σ α` is a function that accepts an initial state of type {anchorName EStateMNames}`σ` and returns an {anchorTerm EStateMNames}`EStateM.Result ε σ α`.
+-- In other words, a program with type {anchorTerm EStateMNames}`EST ε σ α` is a function that accepts an initial state of type {anchorName EStateMNames}`σ` and returns an {anchorTerm EStateMNames}`EST.Out ε σ α`.
+-- The state is wrapped in the type {anchorName VoidSigma}`Void`, which is an internal primitive that causes a value to be erased from compiled code; {anchorTerm VoidSigma}`Void σ` has the same representation as {anchorName save (module:=Examples.Monads)}`Unit`.
 
-换句话说，类型为 {anchorTerm EStateMNames}`EStateM ε σ α` 的程序是一个函数，
-它接受类型为 {anchorName EStateMNames}`σ` 的初始状态并返回一个 {anchorTerm EStateMNames}`EStateM.Result ε σ α`。
+换句话说，类型为 {anchorTerm EStateMNames}`EST ε σ α` 的程序是一个函数，它接受类型为 {anchorName EStateMNames}`σ` 的初始状态，返回一个 {anchorTerm EStateMNames}`EST.Out ε σ α`。
+状态包裹在 {anchorName VoidSigma}`Void` 中。这个内部原语让编译器擦除其中的值，所以 {anchorTerm VoidSigma}`Void σ` 与 {anchorName save (module:=Examples.Monads)}`Unit` 的运行时表示相同。
 
--- {anchorName EStateMNames}`EStateM.Result` is very much like the definition of {anchorName names}`Except`, with one constructor that indicates a successful termination and one constructor that indicates an error:
 
-{anchorName EStateMNames}`EStateM.Result` 与 {anchorName names}`Except` 的定义非常相似，一个构造子表示成功终止，
-另一个构造子表示错误：
+-- {anchorName EStateMNames}`EST.Out` is very much like the definition of {anchorName names}`Except`, with one constructor that indicates a successful termination and one constructor that indicates an error:
+
+{anchorName EStateMNames}`EST.Out` 的定义和 {anchorName names}`Except` 很相似，一个构造子表示正常结束，另一个表示出错：
+
 
 ```anchor printEStateMResult
-#print EStateM.Result
+#print EST.Out
 ```
 ```anchorInfo printEStateMResult
-inductive EStateM.Result.{u} : Type u → Type u → Type u → Type u
+inductive EST.Out : Type → Type → Type → Type
 number of parameters: 3
 constructors:
-EStateM.Result.ok : {ε σ α : Type u} → α → σ → EStateM.Result ε σ α
-EStateM.Result.error : {ε σ α : Type u} → ε → σ → EStateM.Result ε σ α
+EST.Out.ok : {ε σ α : Type} → α → Void σ → EST.Out ε σ α
+EST.Out.error : {ε σ α : Type} → ε → Void σ → EST.Out ε σ α
 ```
--- Just like {anchorTerm Except (module:=Examples.Monads)}`Except ε α`, the {anchorName names (show := ok)}`EStateM.Result.ok` constructor includes a result of type {anchorName Except (module:=Examples.Monads)}`α`, and the {anchorName names (show := error)}`EStateM.Result.error` constructor includes an exception of type {anchorName Except (module:=Examples.Monads)}`ε`.
+-- Just like {anchorTerm Except (module:=Examples.Monads)}`Except ε α`, the {anchorName names (show := ok)}`EST.Out.ok` constructor includes a result of type {anchorName Except (module:=Examples.Monads)}`α`, and the {anchorName names (show := error)}`EST.Out.error` constructor includes an exception of type {anchorName Except (module:=Examples.Monads)}`ε`.
 -- Unlike {anchorName names}`Except`, both constructors have an additional state field that includes the final state of the computation.
 
-就像 {anchorTerm Except (module:=Examples.Monads)}`Except ε α` 一样，{anchorName names (show := ok)}`EStateM.Result.ok` 构造子包含类型为 {anchorName Except (module:=Examples.Monads)}`α` 的结果，
-{anchorName names (show := error)}`EStateM.Result.error` 构造子包含类型为 {anchorName Except (module:=Examples.Monads)}`ε` 的异常。与 {anchorName names}`Except` 不同，
+与 {anchorTerm Except (module:=Examples.Monads)}`Except ε α` 类似，构造子 {anchorName names (show := ok)}`EST.Out.ok` 包含一个类型为 {anchorName Except (module:=Examples.Monads)}`α` 的结果，而构造子 {anchorName names (show := error)}`EST.Out.error` 包含一个类型为 {anchorName Except (module:=Examples.Monads)}`ε` 的异常。
+与 {anchorName names}`Except` 不同，
 这两个构造子都有一个附加的状态字段，其中包含计算的最终状态。
 
--- The {anchorName names}`Monad` instance for {anchorTerm names}`EStateM ε σ` requires {anchorName names}`pure` and {anchorName names}`bind`.
--- Just as with {anchorName State (module:=Examples.Monads)}`State`, the implementation of {anchorName names}`pure` for {anchorName names}`EStateM` accepts an initial state and returns it unchanged, and just as with {anchorName names}`Except`, it returns its argument in the {anchorName names (show := ok)}`EStateM.Result.ok` constructor:
+-- The {anchorName names}`Monad` instance for {anchorTerm names}`EST ε σ` requires {anchorName names}`pure` and {anchorName names}`bind`.
+-- Just as with {anchorName State (module:=Examples.Monads)}`State`, the implementation of {anchorName names}`pure` for {anchorName names}`EST` accepts an initial state and returns it unchanged, and just as with {anchorName names}`Except`, it returns its argument in the {anchorName names (show := ok)}`EST.Out.ok` constructor:
 
-{anchorTerm names}`EStateM ε σ` 的 {anchorName names}`Monad` 实例需要 {anchorName names}`pure` 和 {anchorName names}`bind`。
-与 {anchorName State (module:=Examples.Monads)}`State` 一样，{anchorName names}`EStateM` 的 {anchorName names}`pure` 实现接受一个初始状态并将其返回而不改变，
-并且与 {anchorName names}`Except` 一样，它在 {anchorName names (show := ok)}`EStateM.Result.ok` 构造子中返回其参数：
+为 {anchorTerm names}`EST ε σ` 定义 {anchorName names}`Monad` 实例需要实现 {anchorName names}`pure` 和 {anchorName names}`bind`。
+与 {anchorName State (module:=Examples.Monads)}`State` 一样，{anchorName names}`EST` 的 {anchorName names}`pure` 实现接受初始状态并原样返回。与 {anchorName names}`Except` 一样，它把传入的参数包裹在构造子 {anchorName names (show := ok)}`EST.Out.ok` 中：
+
 
 ```anchor printEStateMpure
-#print EStateM.pure
+#print EST.pure
 ```
 ```anchorInfo printEStateMpure
-protected def EStateM.pure.{u} : {ε σ α : Type u} → α → EStateM ε σ α :=
-fun {ε σ α} a s => EStateM.Result.ok a s
+protected def EST.pure : {α ε σ : Type} → α → EST ε σ α :=
+fun {α ε σ} a s => EST.Out.ok a s
 ```
--- {kw}`protected` means that the full name {anchorName printEStateMpure}`EStateM.pure` is needed even if the {anchorName names}`EStateM` namespace has been opened.
+-- {kw}`protected` means that the full name {anchorName printEStateMpure}`EST.pure` is needed even if the {anchorName names}`EST` namespace has been opened.
 
-{kw}`protected` 意味着即使打开了 {anchorName names}`EStateM` 命名空间，也需要完整的名称 {anchorName printEStateMpure}`EStateM.pure`。
+{kw}`protected` 表示即使打开了 {anchorName names}`EST` 命名空间，也必须写出完整名称 {anchorName printEStateMpure}`EST.pure`。
 
--- Similarly, {anchorName names}`bind` for {anchorName names}`EStateM` takes an initial state as an argument.
+同样，{anchorName names}`EST` 的 {anchorName names}`bind` 也以初始状态为参数。
 -- It passes this initial state to its first action.
 -- Like {anchorName names}`bind` for {anchorName names}`Except`, it then checks whether the result is an error.
 -- If so, the error is returned unchanged and the second argument to {anchorName names}`bind` remains unused.
 -- If the result was a success, then the second argument is applied to both the returned value and to the resulting state.
 
-类似地，{anchorName names}`EStateM` 的 {anchorName names}`bind` 将初始状态作为参数。它将此初始状态传递给其第一个操作。
+它将初始状态传递给第一个动作。
 与 {anchorName names}`Except` 的 {anchorName names}`bind` 一样，它然后检查结果是否为错误。如果是，则错误将保持不变，
 并且 {anchorName names}`bind` 的第二个参数保持未使用。如果结果成功，则将第二个参数应用于返回值和结果状态。
 
 ```anchor printEStateMbind
-#print EStateM.bind
+#print EST.bind
 ```
 ```anchorInfo printEStateMbind
-protected def EStateM.bind.{u} : {ε σ α β : Type u} → EStateM ε σ α → (α → EStateM ε σ β) → EStateM ε σ β :=
+protected def EST.bind : {ε σ α β : Type} → EST ε σ α → (α → EST ε σ β) → EST ε σ β :=
 fun {ε σ α β} x f s =>
   match x s with
-  | EStateM.Result.ok a s => f a s
-  | EStateM.Result.error e s => EStateM.Result.error e s
+  | EST.Out.ok a s => f a s
+  | EST.Out.error e s => EST.Out.error e s
 ```
 
 -- Putting all of this together, {anchorName names}`IO` is a monad that tracks state and errors at the same time.
 -- The collection of available errors is that given by the datatype {anchorName printIOError}`IO.Error`, which has constructors that describe many things that can go wrong in a program.
--- The state is a type that represents the real world, called {anchorTerm printRealWorld}`IO.RealWorld`.
+
 -- Each basic {anchorName names}`IO` action receives this real world and returns another one, paired either with an error or a result.
 -- In {anchorName names}`IO`, {anchorName names}`pure` returns the world unchanged, while {anchorName names}`bind` passes the modified world from one action into the next action.
 
 综上所述，{anchorName names}`IO` 是同时跟踪状态和错误的单子。可用错误的集合由数据类型 {anchorName printIOError}`IO.Error` 给出，
 该数据类型具有描述程序中可能出错的许多情况的构造子。状态是一种表示现实世界的类型，
-称为 {anchorTerm printRealWorld}`IO.RealWorld`。每个基本的 {anchorName names}`IO` 活动都会接收这个现实世界并返回另一个，与错误或结果配对。
+称为 {anchorTerm RealWorld}`IO.RealWorld`。每个基本的 {anchorName names}`IO` 活动都会接收这个现实世界并返回另一个，与错误或结果配对。
 在 {anchorName names}`IO` 中，{anchorName names}`pure` 返回未更改的世界，而 {anchorName names}`bind` 将修改后的世界从一个活动传递到下一个活动。
 
 -- Because the entire universe doesn't fit in a computer's memory, the world being passed around is just a representation.
@@ -260,12 +263,6 @@ fun {ε σ α β} x f s =>
 -- This means that world tokens do not need to contain any data at all:
 
 由于计算机内存无法容纳整个宇宙，因此传递的世界仅仅是一种表示。
-只要不重复使用世界标记，该表示就是安全的。这意味着世界标记根本不需要包含任何数据：
+只要不重复使用世界标记，该表示就是安全的。
 
-```anchor printRealWorld
-#print IO.RealWorld
-```
-```anchorInfo printRealWorld
-def IO.RealWorld : Type :=
-Unit
-```
+{anchorTerm RealWorld}`IO.RealWorld` 是一个平凡的原始类型。它只在 {anchorName VoidSigma}`Void` 内部使用，因此无需任何运行时表示。

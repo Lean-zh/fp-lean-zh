@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -44,32 +45,40 @@ file := "SpecialTypes"
 
 -- The fact that some types have special representations also means that care is needed when working with them.
 -- Most of these types consist of a {kw}`structure` that is treated specially by the compiler.
--- With these structures, using the constructor or the field accessors directly can trigger an expensive conversion from an efficient representation to a slow one that is convenient for proofs.
--- For example, {anchorName all}`String` is defined as a structure that contains a list of characters, but the run-time representation of strings uses UTF-8, not linked lists of pointers to characters.
--- Applying the constructor to a list of characters creates a byte array that encodes them in UTF-8, and accessing the field of the structure takes time linear in the length of the string to decode the UTF-8 representation and allocate a linked list.
--- Arrays are represented similarly.
--- From the logical perspective, arrays are structures that contain a list of array elements, but the run-time representation is a dynamically-sized array.
--- At run time, the constructor translates the list into an array, and the field accessor allocates a linked list from the array.
--- The various array operations are replaced with efficient versions by the compiler that mutate the array when possible instead of allocating a new one.
+-- With these structures, using the constructor or the field accessors directly can trigger expensive conversions between efficient representations and representations designed for use in proofs.
+--
+-- For example, arrays are defined as structures that wrap linked lists.
+-- In compiled code, they are represented as efficient dynamic arrays, and applying the constructor {moduleName}`Array.mk` to a list converts the list to such an efficient array, which takes linear time.
+-- The field accessor {anchorName sequences}`toList` converts the array back to a linked list, which also takes linear time.
+-- This definition of {anchorName sequences}`Array` exists entirely to make it easier to prove things about arrays, and these conversions should be avoided in code that is intended to be run.
+-- Similarly, {anchorName all}`String` is defined as a structure that contains an array of bytes together with a proof that the bytes are valid UTF-8, but the run-time representation additionally includes a field that caches the number of characters in the string.
+-- Applying the constructor to a byte array can only be done when the byte array is valid, so there's no need to check that the bytes are in fact a UTF-8 sequence, but the character count is computed in linear time.
+-- The accessor {anchorName StringDetail}`toByteArray` allocates a new byte array object and copies the underlying bytes, taking linear time and space.
+-- Many of the basic operations on strings are replaced by the compiler with efficient versions that mutate the run-time version of the string when possible instead of allocating a new one.
+--
 
 由于某些类型具有特殊表示，因此在使用它们时需要小心。
 这些类型中的大多数由编译器特殊处理的 {kw}`structure` 组成。对于这些结构体，
-直接使用构造子或字段访问器可能会触发从高效表示到方便证明的低效表示的昂贵转换。
-例如，{anchorName all}`String` 被定义为包含字符列表的结构体，但字符串的运行时表示使用了 UTF-8，
-而非指向字符的指针链表。将构造子应用于字符列表会创建一个以 UTF-8 编码它们的字节数组，
-而访问结构体的字段需要线性时间来解码 UTF-8 的表示并分配一个链表。数组的表示方式类似。
-从逻辑角度来看，数组是包含数组元素列表的结构体，但运行时表示则是一个动态大小的数组。
-在运行时，构造子会将列表转换为数组，而字段访问器则会在数组中分配一个链表。
-编译器用高效的版本替换了各种数组操作，这些版本在可能的情况下会改变数组，而非分配一个新的数组。
+对这类结构体直接使用构造子或字段访问器，可能会在高效的运行时表示和方便证明的表示之间触发开销很大的转换。
+
+例如，数组被定义为一个包裹链表的结构体。
+编译后，数组采用高效的动态数组表示。把构造子 {moduleName}`Array.mk` 应用于链表，会在线性时间内将它转换为动态数组。
+字段访问器 {anchorName sequences}`toList` 把数组转换回链表，同样需要线性时间。
+这样定义 {anchorName sequences}`Array` 完全是为了方便证明数组的性质。在实际执行的代码里，应尽量避免这些转换。
+同样，{anchorName all}`String` 的定义是一个结构体，包含字节数组和证明这些字节是合法 UTF-8 编码的证据。运行时表示还有一个字段用于缓存字符数。
+只有合法的字节数组才能传给构造子，因此无需再次验证 UTF-8 编码，但计算字符数仍需线性时间。
+访问器 {anchorName StringDetail}`toByteArray` 会分配新的字节数组并复制底层字节，时间和空间开销都是线性的。
+编译器会将许多基本字符串操作替换为高效的实现，在条件允许时就地修改字符串，省去分配新字符串的开销。
+
 
 -- Both types themselves and proofs of propositions are completely erased from compiled code.
 -- In other words, they take up no space, and any computations that might have been performed as part of a proof are similarly erased.
--- This means that proofs can take advantage of the convenient interface to strings and arrays as inductively-defined lists, including using induction to prove things about them, without imposing slow conversion steps while the program is running.
+-- This means that proofs can take advantage of the convenient interface to arrays as inductively-defined lists, including using induction to prove things about them, without imposing slow conversion steps while the program is running.
 -- For these built-in types, a convenient logical representation of the data does not imply that the program must be slow.
 
 类型本身和命题的证明都会从编译后的代码中完全擦除。换句话说，它们不会占用任何空间，
 证明过程中可能执行的任何计算也同样会被擦除，
-这意味着证明可以利用字符串和数组作为归纳定义列表的简便接口，包括使用归纳法来证明它们，
+这样一来，证明时可以把数组当作归纳定义的链表，甚至可以用归纳法证明其性质，程序运行时也无需付出转换的代价。
 而不会在程序运行时施加缓慢的转换步骤。对于这些内置类型，数据的简便逻辑表示并不意味着程序一定会很慢。
 
 -- If a structure type has only a single non-type non-proof field, then the constructor itself disappears at run time, being replaced with its single argument.
@@ -128,8 +137,6 @@ file := "SpecialTypes"
 
 -- *
 --   * {anchorName all}`String`
---   * A structure that contains a {anchorTerm all}`List Char` in a field called {anchorTerm StringDetail}`data`
---   * UTF-8-encoded string
 
 -- *
 --   * {anchorTerm sequences}`Array α`
@@ -185,8 +192,8 @@ file := "SpecialTypes"
 
 *
   * {anchorName all}`String`
-  * 一个结构体，包含一个 {anchorTerm all}`List Char` 在名为 {anchorTerm StringDetail}`data` 的字段中
-  * UTF-8 编码的字符串
+  * 结构体，包含名为 {anchorTerm StringDetail}`toByteArray` 的 {anchorTerm StringDetail}`ByteArray` 字段和数组是合法 UTF-8 编码的证明
+  * UTF-8 编码的字符串和字符数
 
 *
   * {anchorTerm sequences}`Array α`

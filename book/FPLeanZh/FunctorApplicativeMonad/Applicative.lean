@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -185,7 +186,7 @@ x : β
 def Pair.pure (x : β) : Pair α β := Pair.mk _ x
 ```
 ```anchorError Pairpure2
-don't know how to synthesize placeholder for argument 'first'
+don't know how to synthesize placeholder for argument `first`
 context:
 β α : Type
 x : β
@@ -495,15 +496,15 @@ def Validate.andThen (val : Validate ε α)
 虽然此函数的类型签名使其适合用作 {anchorTerm bindType}`Monad` 实例中的 {anchorName bindType}`bind`，但有充分的理由不这样做。
 它们在 {ref "additional-stipulations"}[描述 {anchorName ApplicativeExcept}`Applicative` 契约的部分] 中进行了描述。
 
--- To check that the birth year is a number, a built-in function called {anchorTerm CheckedInputEx}`String.toNat? : String → Option Nat` is useful.
--- It's most user-friendly to eliminate leading and trailing whitespace first using {anchorName CheckedInputEx}`String.trim`:
+-- To check that the birth year is a number, a built-in function called {anchorTerm CheckedInputEx}`String.Slice.toNat? : String.Slice → Option Nat` is useful.
+-- It's most user-friendly to eliminate leading and trailing whitespace first using {anchorName CheckedInputEx}`String.trimAscii`:
 
-为了检查出生年份是否为数字，内置函数 {anchorTerm CheckedInputEx}`String.toNat? : String → Option Nat` 很有用。
-最用户友好的做法是首先使用 {anchorName CheckedInputEx}`String.trim` 消除前导和尾随空格：
+可以用内置函数 {anchorTerm CheckedInputEx}`String.Slice.toNat? : String.Slice → Option Nat` 检查出生年份是否为自然数。
+为了方便用户，最好先用 {anchorName CheckedInputEx}`String.trimAscii` 去掉首尾的空白字符：
 
 ```anchor checkYearIsNat
 def checkYearIsNat (year : String) : Validate (Field × String) Nat :=
-  match year.trim.toNat? with
+  match year.trimAscii.toNat? with
   | none => reportError "birth year" "Must be digits"
   | some n => pure n
 ```

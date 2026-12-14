@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -115,7 +116,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   α
 
-Note: The value of parameter 'α' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `α` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 ```
 -- Similarly, attempting to name an index results in an error:
 
@@ -134,7 +135,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   α
 
-Note: The value of parameter 'α' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `α` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 ```
 
 -- Using an appropriate universe level and placing the index after the colon results in a declaration that is acceptable:
@@ -163,9 +164,9 @@ inductive ParamAfterIndex : Nat → Type u → Type u where
 Invalid universe level in constructor `ParamAfterIndex.test1`: Parameter `γ` has type
   Type u
 at universe level
-  u+2
+  u + 2
 which is not less than or equal to the inductive type's resulting universe level
-  u+1
+  u + 1
 ```
 
 -- Parameters need not be types.
@@ -185,7 +186,7 @@ The provided argument
 is not definitionally equal to the expected parameter
   n
 
-Note: The value of parameter 'n' must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
+Note: The value of parameter `n` must be fixed throughout the inductive declaration. Consider making this parameter an index if it must vary.
 ```
 -- Using the {anchorName NatParam}`n` as suggested causes the declaration to be accepted:
 

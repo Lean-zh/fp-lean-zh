@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 
@@ -154,7 +155,7 @@ def test : IO Unit := do
 为了防止这种混淆，嵌套活动不允许在不是 {moduleTerm (module := Examples.Cat)}`do` 中的行的 {kw}`if` 中使用，并产生以下错误消息：
 
 ```anchorError testEffects (module := Examples.Cat)
-invalid use of `(<- ...)`, must be nested inside a 'do' expression
+Nested action `← getNumB` must be nested inside a `do` expression.
 ```
 
 -- # Flexible Layouts for {lit}`do`
@@ -185,7 +186,7 @@ def main : IO Unit := do
   let stdout ← IO.getStdout
 
   stdout.putStrLn "How would you like to be addressed?"
-  let name := (← stdin.getLine).trim
+  let name := (← stdin.getLine).trimAscii
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
@@ -196,7 +197,7 @@ def main : IO Unit := do {
   let stdout ← IO.getStdout;
 
   stdout.putStrLn "How would you like to be addressed?";
-  let name := (← stdin.getLine).trim;
+  let name := (← stdin.getLine).trimAscii;
   stdout.putStrLn s!"Hello, {name}!"
 }
 ```
@@ -207,7 +208,7 @@ def main : IO Unit := do
   let stdin ← IO.getStdin; let stdout ← IO.getStdout
 
   stdout.putStrLn "How would you like to be addressed?"
-  let name := (← stdin.getLine).trim
+  let name := (← stdin.getLine).trimAscii
   stdout.putStrLn s!"Hello, {name}!"
 ```
 

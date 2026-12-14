@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -392,7 +393,7 @@ Not considering parameter n of evenLoops:
   it is unchanged in the recursive calls
 no parameters suitable for structural recursion
 
-well-founded recursion cannot be used, 'evenLoops' does not take any (non-fixed) arguments
+well-founded recursion cannot be used, `evenLoops` does not take any (non-fixed) arguments
 ```
 
 -- Even though addition takes two arguments, only one of them needs to be inspected.
@@ -491,7 +492,7 @@ with errors
 failed to infer structural recursion:
 Not considering parameter k of div:
   it is unchanged in the recursive calls
-Cannot use parameter k:
+Cannot use parameter n:
   failed to eliminate recursive application
     div (n - k) k
 

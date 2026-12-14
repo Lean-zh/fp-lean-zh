@@ -1,4 +1,5 @@
-import VersoManual
+module
+public import VersoManual
 import FPLeanZh.Examples
 
 open Verso.Genre Manual
@@ -39,11 +40,11 @@ tag := "string-path-coercion"
 %%%
 
 -- In the {ref "handling-input"}[source code to {lit}`feline`], a {moduleName}`String` is converted to a {moduleName}`FilePath` using the anonymous constructor syntax.
--- In fact, this was not necessary: Lean defines a coercion from {moduleName}`String` to {moduleName}`FilePath`, so a string can be used in an position where a path is expected.
+-- In fact, this was not necessary: Lean defines a coercion from {moduleName}`String` to {moduleName}`FilePath`, so a string can be used in a position where a path is expected.
 -- Even though the function {anchorTerm readFile}`IO.FS.readFile` has type {anchorTerm readFile}`System.FilePath → IO String`, the following code is accepted by Lean:
 
 在 {ref "handling-input"}[{lit}`feline` 的源代码] 中，使用匿名构造器语法将 {moduleName}`String` 转换为 {moduleName}`FilePath`。
-实际上，这没有必要：Lean 定义了从 {moduleName}`String` 到 {moduleName}`FilePath` 的强制类型转换，因此字符串可以用在需要路径的位置。
+其实不必这样做。Lean 定义了从 {moduleName}`String` 到 {moduleName}`FilePath` 的强制转换，因此在需要路径的地方可以直接使用字符串。
 尽管函数 {anchorTerm readFile}`IO.FS.readFile` 的类型为 {anchorTerm readFile}`System.FilePath → IO String`，但 Lean 接受以下代码：
 
 ```anchor fileDumper
@@ -52,15 +53,15 @@ def fileDumper : IO Unit := do
   let stdout ← IO.getStdout
   stdout.putStr "Which file? "
   stdout.flush
-  let f := (← stdin.getLine).trim
+  let f := (← stdin.getLine).trimAscii.copy
   stdout.putStrLn s!"'The file {f}' contains:"
   stdout.putStrLn (← IO.FS.readFile f)
 ```
 
--- {moduleName}`String.trim` removes leading and trailing whitespace from a string.
+-- {moduleName}`String.trimAscii` removes leading and trailing whitespace from a string, returning a {tech}[string slice] that is converted back to a string using {moduleName}`String.Slice.copy`.
 -- On the last line of {anchorName fileDumper}`fileDumper`, the coercion from {moduleName}`String` to {moduleName}`FilePath` automatically converts {anchorName fileDumper}`f`, so it is not necessary to write {lit}`IO.FS.readFile ⟨f⟩`.
 
-{moduleName}`String.trim` 从字符串中删除前导和尾随空格。
+{moduleName}`String.trimAscii` 去掉字符串首尾的空白，返回一个{tech}[字符串切片]，再用 {moduleName}`String.Slice.copy` 将它转换回字符串。
 在 {anchorName fileDumper}`fileDumper` 的最后一行，从 {moduleName}`String` 到 {moduleName}`FilePath` 的强制类型转换会自动转换 {anchorName fileDumper}`f`，因此不必编写 {lit}`IO.FS.readFile ⟨f⟩`。
 
 -- # Positive Numbers
@@ -245,13 +246,13 @@ def perhapsPerhapsPerhapsNat : Option (Option (Option Nat)) :=
   392
 ```
 ```anchorError ofNatBeforeCoe
-failed to synthesize
+failed to synthesize instance of type class
   OfNat (Option (Option (Option Nat))) 392
 numerals are polymorphic in Lean, but the numeral `392` cannot be used in a context where the expected type is
   Option (Option (Option Nat))
 due to the absence of the instance above
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
 -- This can be worked around by manually indicating the desired type to be used for {moduleName}`OfNat`:
@@ -627,8 +628,8 @@ tag := "json-string"
 ```anchor dropDecimals
 def dropDecimals (numString : String) : String :=
   if numString.contains '.' then
-    let noTrailingZeros := numString.dropRightWhile (· == '0')
-    noTrailingZeros.dropRightWhile (· == '.')
+    let noTrailingZeros := numString.dropEndWhile (· == '0')
+    (noTrailingZeros.dropEndWhile (· == '.')).copy
   else numString
 ```
 
@@ -714,13 +715,13 @@ def perhapsPerhapsPerhapsNat : Option (Option (Option Nat)) :=
   392
 ```
 ```anchorError ofNatBeforeCoe
-failed to synthesize
+failed to synthesize instance of type class
   OfNat (Option (Option (Option Nat))) 392
 numerals are polymorphic in Lean, but the numeral `392` cannot be used in a context where the expected type is
   Option (Option (Option Nat))
 due to the absence of the instance above
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
 -- # Design Considerations
