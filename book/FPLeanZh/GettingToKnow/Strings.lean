@@ -131,7 +131,7 @@ grayling
 tag := "string-messages-you-may-meet"
 %%%
 
-字符串匹配函数的重载用到了后文才会介绍的{ref "type-classes"}[类型类]和{ref "dependent-types"}[依值类型]。
+字符串匹配函数的重载用到了后文才会介绍的{ref "type-classes"}[类型类]和{ref "programming-with-dependent-types"}[依值类型]。
 在学习这些特性之前，先学会读懂两条常见的报错会很有帮助。
 
 :::paragraph
