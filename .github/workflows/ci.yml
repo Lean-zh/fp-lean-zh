@@ -89,12 +89,14 @@ jobs:
           key: ${{ runner.os }}-${{ hashFiles('examples/lake-manifest.json') }}-${{ hashFiles('examples/lean-toolchain') }}-${{ steps.shortSHA.outputs.short_sha }}
 
       - name: Build book
+        id: build_book
         run: |
           pushd book
           lake exe fp-lean-zh --depth 2 --without-html-single --verbose
           popd
 
       - name: Save book/.lake
+        if: ${{ !cancelled() && steps.build_book.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         with:
           path: book/.lake

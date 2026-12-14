@@ -50,7 +50,6 @@ tag := "chars-strings-slices"
 ```
 :::
 
-
 # 切片
 %%%
 tag := "string-slices"
@@ -90,7 +89,6 @@ tag := "string-slices"
 tag := "string-matching"
 %%%
 
-
 {anchorName names}`String.dropWhile` 和 {anchorName names}`String.dropEndWhile` 等匹配字符串局部内容的函数都有多种重载。
 它们接受多种不同的_模式_，每种模式都有自己的子串匹配方式。
 
@@ -128,7 +126,6 @@ grayling
 ```
 :::
 
-
 # 可能遇到的消息
 %%%
 tag := "string-messages-you-may-meet"
@@ -151,7 +148,6 @@ context:
 这条消息表示，由于没有提供模式，Lean 无法确定应该使用哪种模式类型。
 提供一个模式即可解决问题。
 :::
-
 
 :::paragraph
 如果传入的参数不能用作模式，编译时也会报错：
